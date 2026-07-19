@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prajwal K Joshi — Full-Stack Product Engineer & Brand Designer</title>
+<meta name="description" content="Prajwal K Joshi builds fast, beautiful, conversion-focused products for startups and founders. Full-stack development, UI/UX design, and brand systems." />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+:root{
+  --void:#08090c;
+  --void-2:#0d0f14;
+  --panel: rgba(255,255,255,0.045);
+  --panel-border: rgba(255,255,255,0.09);
+  --violet:#7c5cff;
+  --violet-dim:#5a41c9;
+  --cyan:#3ee6e0;
+  --amber:#ffb84d;
+  --hi:#f3f4f7;
+  --mid:#9aa0ac;
+  --low:#5b616e;
+  --display: 'Space Grotesk', sans-serif;
+  --body: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--void);
+  color:var(--hi);
+  font-family:var(--body);
+  overflow-x:hidden;
+  position:relative;
+}
+::selection{ background:var(--violet); color:#fff; }
+::-webkit-scrollbar{width:10px;}
+::-webkit-scrollbar-track{background:var(--void);}
+::-webkit-scrollbar-thumb{background:#232631; border-radius:10px;}
+
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer;}
+img{max-width:100%; display:block;}
+
+.wrap{ max-width:1280px; margin:0 auto; padding:0 32px; }
+@media (max-width:768px){ .wrap{ padding:0 20px; } }
+
+h1,h2,h3,h4{ font-family:var(--display); letter-spacing:-0.02em; line-height:1.05; }
+.eyebrow{
+  font-family:var(--mono); font-size:12.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--cyan); display:flex; align-items:center; gap:10px; margin-bottom:18px;
+}
+.eyebrow::before{ content:''; width:22px; height:1px; background:var(--cyan); display:inline-block; }
+
+.grad-text{
+  background:linear-gradient(100deg, var(--hi) 20%, var(--violet) 55%, var(--cyan) 90%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+
+.btn{
+  display:inline-flex; align-items:center; gap:10px; font-family:var(--display); font-weight:600;
+  font-size:15px; padding:15px 26px; border-radius:12px; border:1px solid transparent;
+  position:relative; overflow:hidden; transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+}
+.btn-primary{
+  background:linear-gradient(135deg, var(--violet), #4a34b8);
+  color:#fff; box-shadow:0 8px 30px -8px rgba(124,92,255,.55);
+}
+.btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 40px -8px rgba(124,92,255,.75); }
+.btn-ghost{
+  background:var(--panel); border:1px solid var(--panel-border); color:var(--hi); backdrop-filter:blur(12px);
+}
+.btn-ghost:hover{ border-color:rgba(255,255,255,.25); transform:translateY(-2px); }
+
+.glass{
+  background:var(--panel);
+  border:1px solid var(--panel-border);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-radius:20px;
+}
+
+.section{ padding:140px 0; position:relative; }
+@media (max-width:768px){ .section{ padding:88px 0; } }
+.section-head{ max-width:640px; margin-bottom:64px; }
+.section-head p{ color:var(--mid); font-size:17px; line-height:1.65; margin-top:16px; }
+
+/* ---------- Cursor ---------- */
+#cursor-dot, #cursor-ring{
+  position:fixed; top:0; left:0; pointer-events:none; z-index:9999; border-radius:50%;
+  transform:translate(-50%,-50%); mix-blend-mode:difference;
+}
+#cursor-dot{ width:6px; height:6px; background:#fff; }
+#cursor-ring{ width:34px; height:34px; border:1px solid rgba(255,255,255,.5); transition:width .25s,height .25s,border-color .25s; }
+@media (max-width:900px){ #cursor-dot,#cursor-ring{ display:none; } }
+
+/* ---------- Loading screen ---------- */
+#loader{
+  position:fixed; inset:0; background:var(--void); z-index:10000;
+  display:flex; align-items:center; justify-content:center; flex-direction:column; gap:18px;
+}
+#loader .lmark{ font-family:var(--display); font-size:15px; letter-spacing:.3em; color:var(--mid); }
+#loader .bar{ width:220px; height:2px; background:#1a1c22; border-radius:2px; overflow:hidden; }
+#loader .fill{ height:100%; width:0%; background:linear-gradient(90deg,var(--violet),var(--cyan)); }
+
+/* ---------- Nav ---------- */
+header{
+  position:fixed; top:0; left:0; right:0; z-index:500; padding:18px 0;
+}
+.navbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 20px; border-radius:16px;
+}
+.logo{ font-family:var(--display); font-weight:700; font-size:19px; }
+.logo span{ color:var(--violet); }
+.navlinks{ display:flex; gap:34px; font-size:14.5px; color:var(--mid); }
+.navlinks a{ position:relative; transition:color .25s; }
+.navlinks a:hover{ color:var(--hi); }
+.nav-cta{ display:flex; align-items:center; gap:14px; }
+#menu-btn{ display:none; background:none; border:none; color:var(--hi); }
+@media (max-width:860px){ .navlinks{ display:none; } #menu-btn{ display:block; } }
+
+/* ---------- background field ---------- */
+#bg-canvas{ position:fixed; inset:0; z-index:0; opacity:.55; pointer-events:none; }
+.noise{ position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ---------- Hero ---------- */
+.hero{ min-height:100vh; display:flex; align-items:center; padding-top:120px; position:relative; z-index:2; }
+.hero-grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:60px; align-items:center; }
+@media (max-width:980px){ .hero-grid{ grid-template-columns:1fr; } }
+.hero h1{ font-size:clamp(38px,5.4vw,68px); }
+.hero .sub{ color:var(--mid); font-size:18px; line-height:1.7; max-width:520px; margin:26px 0 38px; }
+.hero-ctas{ display:flex; gap:16px; flex-wrap:wrap; }
+.hero-stats{ display:flex; gap:40px; margin-top:64px; flex-wrap:wrap; }
+.hstat b{ font-family:var(--display); font-size:30px; display:block; }
+.hstat span{ color:var(--low); font-size:13px; font-family:var(--mono); text-transform:uppercase; letter-spacing:.08em; }
+
+/* terminal widget */
+.term{ border-radius:18px; overflow:hidden; }
+.term-head{ display:flex; align-items:center; gap:8px; padding:14px 18px; border-bottom:1px solid var(--panel-border); }
+.dot{ width:10px; height:10px; border-radius:50%; }
+.term-body{ padding:24px; font-family:var(--mono); font-size:13.5px; line-height:1.85; min-height:280px; color:#c9d1d9; }
+.term-body .k{ color:#ff7ab6; } .term-body .f{ color:#7ec8ff; } .term-body .s{ color:#9ee493; } .term-body .c{ color:#6b7280; } .term-body .t{ color:var(--cyan); }
+.cursor-blink{ display:inline-block; width:7px; height:15px; background:var(--cyan); vertical-align:middle; animation:blink 1s step-end infinite; }
+@keyframes blink{ 50%{ opacity:0; } }
+.term-status{ display:flex; justify-content:space-between; padding:12px 18px; border-top:1px solid var(--panel-border); font-family:var(--mono); font-size:11.5px; color:var(--low); }
+.term-status .ok{ color:#9ee493; }
+
+/* marquee */
+.marquee-wrap{ position:relative; padding:36px 0; border-top:1px solid var(--panel-border); border-bottom:1px solid var(--panel-border); overflow:hidden; z-index:2;}
+.marquee{ display:flex; gap:64px; width:max-content; animation:scroll 28s linear infinite; }
+.marquee span{ font-family:var(--mono); font-size:14px; color:var(--low); white-space:nowrap; letter-spacing:.05em; }
+@keyframes scroll{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+
+/* ---------- Services ---------- */
+.svc-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+@media (max-width:980px){ .svc-grid{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:640px){ .svc-grid{ grid-template-columns:1fr;} }
+.svc-card{ padding:30px; transition:transform .4s cubic-bezier(.2,.8,.2,1), border-color .4s; position:relative; }
+.svc-card:hover{ transform:translateY(-6px); border-color:rgba(124,92,255,.4); }
+.svc-num{ font-family:var(--mono); font-size:12px; color:var(--low); }
+.svc-icon{ width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin:16px 0 20px; background:linear-gradient(135deg, rgba(124,92,255,.18), rgba(62,230,224,.12)); }
+.svc-card h3{ font-size:19px; margin-bottom:10px; }
+.svc-card p{ color:var(--mid); font-size:14.5px; line-height:1.6; }
+
+/* ---------- Portfolio ---------- */
+.filter-row{ display:flex; gap:10px; margin-bottom:40px; flex-wrap:wrap; }
+.filter-btn{ font-family:var(--mono); font-size:12.5px; padding:9px 16px; border-radius:100px; border:1px solid var(--panel-border); color:var(--mid); background:transparent; transition:.25s; }
+.filter-btn.active, .filter-btn:hover{ color:var(--hi); border-color:var(--violet); background:rgba(124,92,255,.1); }
+.proj-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+@media (max-width:980px){ .proj-grid{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:640px){ .proj-grid{ grid-template-columns:1fr;} }
+.proj-card{ overflow:hidden; position:relative; }
+.proj-thumb{ height:190px; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.proj-thumb .grid-bg{ position:absolute; inset:0; opacity:.5; }
+.proj-thumb .mark{ font-family:var(--display); font-weight:700; font-size:26px; color:rgba(255,255,255,.85); z-index:2; letter-spacing:.02em;}
+.proj-body{ padding:22px; }
+.proj-tag{ font-family:var(--mono); font-size:11px; color:var(--cyan); text-transform:uppercase; letter-spacing:.08em; }
+.proj-body h3{ font-size:18px; margin:8px 0 8px; }
+.proj-body p{ font-size:13.5px; color:var(--mid); line-height:1.55; margin-bottom:16px; }
+.proj-stack{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+.chip{ font-family:var(--mono); font-size:10.5px; padding:4px 9px; border-radius:6px; background:rgba(255,255,255,.05); color:var(--mid); border:1px solid var(--panel-border); }
+.proj-links{ display:flex; gap:16px; font-size:13px; font-weight:600; }
+.proj-links a{ display:flex; align-items:center; gap:6px; color:var(--hi); }
+.proj-links a:hover{ color:var(--cyan); }
+
+/* ---------- Skills ---------- */
+.skills-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+@media (max-width:900px){ .skills-grid{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:600px){ .skills-grid{ grid-template-columns:1fr;} }
+.skill-cat{ padding:26px; }
+.skill-cat h4{ font-size:14px; font-family:var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--cyan); margin-bottom:18px; }
+.skill-row{ margin-bottom:14px; }
+.skill-row-top{ display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:6px; }
+.skill-bar{ height:5px; border-radius:6px; background:#1a1c22; overflow:hidden; }
+.skill-fill{ height:100%; border-radius:6px; background:linear-gradient(90deg,var(--violet),var(--cyan)); width:0%; transition:width 1.4s cubic-bezier(.2,.8,.2,1); }
+
+/* ---------- Process ---------- */
+.process-list{ display:flex; flex-direction:column; }
+.pstep{ display:grid; grid-template-columns:90px 1fr; gap:28px; padding:32px 0; border-bottom:1px solid var(--panel-border); align-items:start; }
+.pstep:last-child{ border-bottom:none; }
+.pstep .pnum{ font-family:var(--display); font-size:36px; color:var(--panel-border); }
+.pstep h3{ font-size:20px; margin-bottom:8px; }
+.pstep p{ color:var(--mid); font-size:14.5px; max-width:560px; line-height:1.6; }
+
+/* ---------- Testimonials ---------- */
+.test-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+@media (max-width:980px){ .test-grid{ grid-template-columns:1fr; } }
+.test-card{ padding:28px; display:flex; flex-direction:column; height:100%; }
+.stars{ color:var(--amber); font-size:14px; letter-spacing:2px; margin-bottom:16px; }
+.test-card p.quote{ font-size:14.5px; line-height:1.65; color:#dcdfe4; margin-bottom:22px; flex:1; }
+.test-who{ display:flex; align-items:center; gap:12px; }
+.avatar{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:700; font-size:14px; color:#fff; }
+.test-who b{ display:block; font-size:13.5px; }
+.test-who span{ font-size:12px; color:var(--low); }
+
+/* ---------- Pricing ---------- */
+.price-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+@media (max-width:980px){ .price-grid{ grid-template-columns:1fr; } }
+.price-card{ padding:36px 30px; display:flex; flex-direction:column; position:relative; }
+.price-card.hi{ border-color:var(--violet); background:linear-gradient(180deg, rgba(124,92,255,.12), rgba(124,92,255,.02)); }
+.price-badge{ position:absolute; top:-13px; right:28px; background:var(--violet); font-family:var(--mono); font-size:10.5px; padding:5px 12px; border-radius:100px; letter-spacing:.06em; }
+.price-tier{ font-family:var(--mono); font-size:12.5px; color:var(--cyan); text-transform:uppercase; letter-spacing:.1em; margin-bottom:14px; }
+.price-amt{ font-family:var(--display); font-size:42px; margin-bottom:6px; }
+.price-amt span{ font-size:15px; color:var(--low); font-family:var(--body); }
+.price-desc{ color:var(--mid); font-size:13.5px; margin-bottom:28px; }
+.price-feats{ list-style:none; margin-bottom:32px; flex:1; }
+.price-feats li{ display:flex; gap:10px; font-size:13.5px; color:#dcdfe4; margin-bottom:12px; align-items:flex-start; }
+.price-feats li::before{ content:'✓'; color:var(--cyan); font-weight:700; }
+
+/* ---------- FAQ ---------- */
+.faq-item{ border-bottom:1px solid var(--panel-border); padding:26px 0; cursor:pointer; }
+.faq-q{ display:flex; justify-content:space-between; align-items:center; font-family:var(--display); font-size:17px; font-weight:500; }
+.faq-plus{ font-size:20px; color:var(--violet); transition:transform .3s; }
+.faq-item.open .faq-plus{ transform:rotate(45deg); }
+.faq-a{ max-height:0; overflow:hidden; transition:max-height .4s ease, padding .4s ease; color:var(--mid); font-size:14.5px; line-height:1.65; }
+.faq-item.open .faq-a{ max-height:200px; padding-top:16px; }
+
+/* ---------- Contact ---------- */
+.contact-grid{ display:grid; grid-template-columns:1fr 1fr; gap:50px; }
+@media (max-width:900px){ .contact-grid{ grid-template-columns:1fr; } }
+.field{ margin-bottom:18px; }
+.field label{ display:block; font-size:12.5px; font-family:var(--mono); color:var(--mid); margin-bottom:8px; text-transform:uppercase; letter-spacing:.06em; }
+.field input, .field textarea, .field select{
+  width:100%; background:rgba(255,255,255,.03); border:1px solid var(--panel-border); border-radius:10px;
+  padding:13px 15px; color:var(--hi); font-family:var(--body); font-size:14.5px; outline:none; transition:border-color .25s;
+}
+.field input:focus, .field textarea:focus, .field select:focus{ border-color:var(--violet); }
+.contact-info-item{ display:flex; gap:16px; align-items:flex-start; margin-bottom:26px; }
+.contact-info-item .ico{ width:40px; height:40px; border-radius:10px; background:rgba(124,92,255,.12); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.contact-info-item b{ display:block; font-size:14.5px; margin-bottom:3px; }
+.contact-info-item span{ font-size:13.5px; color:var(--mid); }
+
+/* ---------- Footer ---------- */
+footer{ border-top:1px solid var(--panel-border); padding:70px 0 30px; position:relative; z-index:2; }
+.foot-grid{ display:grid; grid-template-columns:1.4fr repeat(3,1fr); gap:40px; margin-bottom:60px; }
+@media (max-width:800px){ .foot-grid{ grid-template-columns:1fr 1fr; } }
+.foot-col h5{ font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--mid); margin-bottom:18px; }
+.foot-col a{ display:block; font-size:14px; color:#c7cad1; margin-bottom:12px; }
+.foot-col a:hover{ color:var(--cyan); }
+.foot-bottom{ display:flex; justify-content:space-between; align-items:center; padding-top:26px; border-top:1px solid var(--panel-border); font-size:13px; color:var(--low); flex-wrap:wrap; gap:16px; }
+.social-row{ display:flex; gap:14px; }
+.social-row a{ width:36px; height:36px; border-radius:8px; border:1px solid var(--panel-border); display:flex; align-items:center; justify-content:center; }
+.social-row a:hover{ border-color:var(--violet); }
+
+/* ---------- Floating / back to top ---------- */
+#back-top{
+  position:fixed; bottom:28px; right:28px; width:48px; height:48px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; z-index:400; opacity:0; pointer-events:none; transition:opacity .3s, transform .3s;
+}
+#back-top.show{ opacity:1; pointer-events:auto; }
+#back-top:hover{ transform:translateY(-4px); }
+
+#float-cta{
+  position:fixed; bottom:28px; left:28px; z-index:400; display:flex; align-items:center; gap:10px;
+  padding:12px 20px; border-radius:100px; opacity:0; transform:translateY(20px); transition:.4s;
+  pointer-events:none;
+}
+#float-cta.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+.pulse-dot{ width:8px; height:8px; border-radius:50%; background:#4ee08a; position:relative; }
+.pulse-dot::after{ content:''; position:absolute; inset:0; border-radius:50%; background:#4ee08a; animation:pulse 1.8s infinite; }
+@keyframes pulse{ 0%{ transform:scale(1); opacity:.7;} 100%{ transform:scale(2.6); opacity:0;} }
+
+#whatsapp-btn{
+  position:fixed; bottom:88px; right:28px; width:54px; height:54px; border-radius:50%;
+  background:#25D366; display:flex; align-items:center; justify-content:center; z-index:400;
+  box-shadow:0 8px 26px -6px rgba(37,211,102,.6); transition:transform .3s, box-shadow .3s;
+}
+#whatsapp-btn:hover{ transform:translateY(-4px) scale(1.05); box-shadow:0 14px 34px -6px rgba(37,211,102,.8); }
+#whatsapp-btn::before{
+  content:''; position:absolute; inset:0; border-radius:50%; background:#25D366; opacity:.55;
+  animation:wa-pulse 2.2s infinite;
+}
+@keyframes wa-pulse{ 0%{ transform:scale(1); opacity:.5; } 100%{ transform:scale(1.9); opacity:0; } }
+@media (max-width:640px){ #float-cta{ left:16px; bottom:16px; padding:10px 16px; font-size:13px;} #back-top{ right:16px; bottom:16px; width:42px; height:42px; } #whatsapp-btn{ right:16px; bottom:70px; width:48px; height:48px; } }
+
+.reveal{ opacity:0; transform:translateY(36px); }
+
+/* generic svg icon sizing */
+svg.ic{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; }
+</style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<div id="loader">
+  <div class="lmark">PRAJWAL K JOSHI</div>
+  <div class="bar"><div class="fill" id="loader-fill"></div></div>
+</div>
+
+<canvas id="bg-canvas"></canvas>
+<div class="noise"></div>
+
+<!-- ================= NAV ================= -->
+<header>
+  <div class="wrap">
+    <div class="navbar glass">
+      <a href="#top" class="logo">prajwal<span>.</span>joshi</a>
+      <nav class="navlinks">
+        <a href="#services">Services</a>
+        <a href="#work">Work</a>
+        <a href="#skills">Skills</a>
+        <a href="#process">Process</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-cta">
+        <a href="#contact" class="btn btn-primary" style="padding:11px 20px; font-size:13.5px;">Start a project</a>
+        <button id="menu-btn" aria-label="Menu">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Available for Q4 2026 engagements</div>
+      <h1>I build products that make founders look inevitable.<span class="grad-text"></span></h1>
+      <p class="sub">Full-stack engineering and brand-level design for startups who need their site, dashboard, or SaaS to feel like it was built by a team ten times the size. One senior generalist, zero handoffs.</p>
+      <div class="hero-ctas">
+        <a href="#contact" class="btn btn-primary">
+          Book a discovery call
+          <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#work" class="btn btn-ghost">View selected work</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b data-count="118">0</b><span>Projects shipped</span></div>
+        <div class="hstat"><b data-count="52">0</b><span>Clients served</span></div>
+        <div class="hstat"><b data-count="6">0</b><span>Years in practice</span></div>
+        <div class="hstat"><b data-count="99">0</b><span>% satisfaction</span></div>
+      </div>
+    </div>
+
+    <div class="term glass">
+      <div class="term-head">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <span style="margin-left:8px; font-family:var(--mono); font-size:12px; color:var(--low);">build.tsx — live</span>
+      </div>
+      <div class="term-body" id="typewriter"></div>
+      <div class="term-status">
+        <span><span class="ok">●</span> build passing</span>
+        <span>lighthouse <span class="ok">98</span></span>
+        <span>deployed on vercel</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="wrap" style="overflow:hidden;">
+    <div class="marquee" id="marquee">
+      <span>REACT</span><span>NEXT.JS</span><span>TYPESCRIPT</span><span>NODE</span><span>POSTGRES</span><span>TAILWIND</span><span>GSAP</span><span>FRAMER MOTION</span><span>THREE.JS</span><span>STRIPE</span><span>AWS</span><span>FIGMA</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SERVICES ================= -->
+<section class="section" id="services">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Services</div>
+      <h2 style="font-size:clamp(28px,3.4vw,42px);">Everything between a blank repo and a business that runs itself.</h2>
+      <p>Pick a single deliverable or hand over the whole build. Either way you get one point of contact, senior-level execution, and no scope creep.</p>
+    </div>
+
+    <div class="svc-grid" id="svc-grid"></div>
+  </div>
+</section>
+
+<!-- ================= PORTFOLIO ================= -->
+<section class="section" id="work">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Selected work</div>
+      <h2 style="font-size:clamp(28px,3.4vw,42px);">A dozen problems, a dozen different shapes of solved.</h2>
+      <p>Each project below shipped to production. Filter by category or open a case study to see the actual before/after numbers.</p>
+    </div>
+
+    <div class="filter-row" id="filter-row"></div>
+    <div class="proj-grid" id="proj-grid"></div>
+  </div>
+</section>
+
+<!-- ================= SKILLS ================= -->
+<section class="section" id="skills">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Capabilities</div>
+      <h2 style="font-size:clamp(28px,3.4vw,42px);">Deep enough to be dangerous in nine directions.</h2>
+      <p>Generalist by trade, specialist by project. Here's what's actually under the hood.</p>
+    </div>
+    <div class="skills-grid" id="skills-grid"></div>
+  </div>
+</section>
+
+<!-- ================= PROCESS ================= -->
+<section class="section" id="process">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">How we'll work</div>
+      <h2 style="font-size:clamp(28px,3.4vw,42px);">Seven steps, in this order, every time.</h2>
+      <p>The sequence matters — each stage produces the input the next one needs. No step gets skipped to save time.</p>
+    </div>
+    <div class="process-list glass" style="padding:8px 32px;" id="process-list"></div>
+  </div>
+</section>
+
+<!-- ================= TESTIMONIALS ================= -->
+<section class="section" id="testimonials">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Client feedback</div>
+      <h2 style="font-size:clamp(28px,3.4vw,42px);">What it's actually like to work together.</h2>
+    </div>
+    <div class="test-grid" id="test-grid"></div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section class="section" id="pricing">
+  <div class="wrap">
+    <div class="section-head reveal" style="max-width:100%;">
+      <div class="eyebrow">Investment</div>
+      <h2 style="font-size:clamp(28px,3.4vw,42px);">Three ways to work together.</h2>
+      <p>Every engagement is scoped after a discovery call — these are starting points, not rigid packages.</p>
+    </div>
+    <div class="price-grid" id="price-grid"></div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section" id="faq">
+  <div class="wrap" style="max-width:820px;">
+    <div class="section-head reveal">
+      <div class="eyebrow">Questions</div>
+      <h2 style="font-size:clamp(28px,3.4vw,42px);">Frequently asked, honestly answered.</h2>
+    </div>
+    <div id="faq-list"></div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="section" id="contact">
+  <div class="wrap">
+    <div class="glass" style="padding:56px; border-radius:28px;">
+      <div class="contact-grid">
+        <div class="reveal">
+          <div class="eyebrow">Get in touch</div>
+          <h2 style="font-size:clamp(26px,3vw,36px); margin-bottom:18px;">Tell me what you're building.</h2>
+          <p style="color:var(--mid); font-size:15px; line-height:1.65; margin-bottom:36px;">Fill out the form or book directly into my calendar — either way I reply within one business day with next steps and, if it's a fit, a scoped estimate.</p>
+
+          <div class="contact-info-item">
+            <div class="ico"><svg class="ic" style="color:var(--violet)" viewBox="0 0 24 24"><path d="M4 4h16v16H4z" opacity="0"/><path d="M3 7l9 6 9-6M4 6h16v12H4z"/></svg></div>
+            <div><b>Email</b><span>hello@prajwalkjoshi.dev</span></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ico"><svg class="ic" style="color:var(--violet)" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.79.65 2.65a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.43-1.27a2 2 0 0 1 2.11-.45c.86.31 1.75.53 2.65.65A2 2 0 0 1 22 16.92z"/></svg></div>
+            <div><b>Phone</b><span>+91 70192 90407</span></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ico" style="background:rgba(78,224,138,.14)"><svg class="ic" style="color:#4ee08a" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.55L3 20l1.06-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 9.5c0 3.5 2.5 6 6 6"/></svg></div>
+            <div><b>WhatsApp</b><span>+91 70192 90407 — tap to chat</span></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ico"><svg class="ic" style="color:var(--violet)" viewBox="0 0 24 24"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div><b>Based in</b><span>Mysuru, Karnataka — working with clients worldwide</span></div>
+          </div>
+
+          <div style="margin-top:32px; display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="https://wa.me/917019290407?text=Hi%20Prajwal%2C%20I%27d%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener" class="btn btn-ghost" style="flex:1; justify-content:center; border-color:rgba(78,224,138,.35);">
+              <svg class="ic" style="width:16px;height:16px; color:#4ee08a" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.55L3 20l1.06-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 9.5c0 3.5 2.5 6 6 6"/></svg>
+              Chat on WhatsApp
+            </a>
+            <a href="#" class="btn btn-ghost" style="flex:1; justify-content:center;">
+              <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              Book via Calendly
+            </a>
+          </div>
+        </div>
+
+        <form class="reveal" onsubmit="event.preventDefault(); this.reset(); document.getElementById('form-ok').style.display='block';">
+          <div class="field"><label>Name</label><input type="text" placeholder="Jordan Reyes" required></div>
+          <div class="field"><label>Email</label><input type="email" placeholder="jordan@company.com" required></div>
+          <div class="field"><label>Project type</label>
+            <select>
+              <option>Website / Landing page</option>
+              <option>SaaS / Dashboard</option>
+              <option>E-commerce</option>
+              <option>Brand + UI/UX</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field"><label>Budget range</label>
+            <select>
+              <option>$5k – $10k</option>
+              <option>$10k – $25k</option>
+              <option>$25k – $50k</option>
+              <option>$50k+</option>
+            </select>
+          </div>
+          <div class="field"><label>Project details</label><textarea rows="4" placeholder="What are you trying to build, and by when?" required></textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Send project brief</button>
+          <p id="form-ok" style="display:none; color:#9ee493; font-size:13px; margin-top:14px; text-align:center;">Got it — I'll reply within one business day.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <a href="#top" class="logo">prajwal<span>.</span>joshi</a>
+        <p style="color:var(--mid); font-size:14px; line-height:1.6; margin-top:16px; max-width:280px;">Full-stack product engineer and brand designer helping founders ship things that feel finished.</p>
+        <div class="social-row" style="margin-top:22px;">
+          <a href="#" aria-label="GitHub"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/><path d="M10 9h4v2a4 4 0 0 1 4-2c3 0 4 2 4 5v7h-4v-6c0-1.5-.5-3-2-3s-2 1.5-2 3v6h-4z"/></svg></a>
+          <a href="#" aria-label="X"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h5>Navigate</h5>
+        <a href="#services">Services</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#pricing">Pricing</a>
+      </div>
+      <div class="foot-col">
+        <h5>Company</h5>
+        <a href="#faq">FAQ</a><a href="#process">Process</a><a href="#contact">Contact</a><a href="#">Resume</a>
+      </div>
+      <div class="foot-col">
+        <h5>Stay in the loop</h5>
+        <p style="color:var(--mid); font-size:13.5px; margin-bottom:14px;">One email a month — case studies and build notes, no fluff.</p>
+        <div style="display:flex; gap:8px;">
+          <input type="email" placeholder="you@email.com" style="background:rgba(255,255,255,.03); border:1px solid var(--panel-border); border-radius:8px; padding:10px 12px; color:#fff; font-size:13px; flex:1; min-width:0;">
+          <button class="btn btn-primary" style="padding:10px 14px; font-size:13px;">Join</button>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Prajwal K Joshi. All rights reserved.</span>
+      <span>Built with Next.js, TypeScript & a lot of coffee.</span>
+    </div>
+  </div>
+</footer>
+
+<div id="float-cta" class="glass">
+  <span class="pulse-dot"></span>
+  <span style="font-size:13px; font-family:var(--mono);">Open for Q4 projects</span>
+</div>
+<a id="whatsapp-btn" href="https://wa.me/917019290407?text=Hi%20Prajwal%2C%20I%27d%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg class="ic" style="width:26px;height:26px; color:#fff; position:relative; z-index:1;" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.77.46 3.45 1.35 4.95L2 22l5.28-1.39a9.9 9.9 0 0 0 4.76 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2zm5.8 14.1c-.24.68-1.4 1.3-1.93 1.35-.5.05-.98.24-3.28-.68-2.78-1.11-4.53-3.92-4.67-4.1-.14-.18-1.12-1.49-1.12-2.84 0-1.35.71-2.01.96-2.28.24-.27.53-.34.71-.34.18 0 .35 0 .5.01.16.01.38-.06.6.46.24.56.79 1.94.86 2.08.07.14.12.3.02.48-.09.18-.14.29-.28.45-.14.16-.3.35-.42.47-.14.14-.29.29-.13.57.17.28.75 1.24 1.6 2 1.1.98 2.03 1.29 2.31 1.43.28.14.44.12.6-.07.16-.19.68-.79.86-1.06.18-.27.36-.22.6-.13.24.09 1.53.72 1.79.86.26.13.43.2.5.31.07.11.07.63-.17 1.31z"/></svg>
+</a>
+<button id="back-top" class="glass" aria-label="Back to top">
+  <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------------- Loader ---------------- */
+window.addEventListener('load', () => {
+  gsap.to('#loader-fill', { width:'100%', duration:1.1, ease:'power2.inOut' });
+  gsap.to('#loader', { opacity:0, duration:.6, delay:1.2, onComplete:()=>{ document.getElementById('loader').style.display='none'; playHeroIn(); } });
+});
+
+/* ---------------- Cursor ---------------- */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0, rx=0, ry=0;
+window.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; });
+gsap.ticker.add(()=>{ rx += (mx-rx)*0.15; ry += (my-ry)*0.15; ring.style.left=rx+'px'; ring.style.top=ry+'px'; });
+document.querySelectorAll('a,button,.svc-card,.proj-card,.faq-item').forEach(el=>{
+  el.addEventListener('mouseenter', ()=>{ ring.style.width='54px'; ring.style.height='54px'; ring.style.borderColor='rgba(124,92,255,.7)'; });
+  el.addEventListener('mouseleave', ()=>{ ring.style.width='34px'; ring.style.height='34px'; ring.style.borderColor='rgba(255,255,255,.5)'; });
+});
+
+/* ---------------- Background particle field ---------------- */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+resize(); addEventListener('resize', resize);
+let particles = Array.from({length:70}, () => ({
+  x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+  r: Math.random()*1.6+0.4, vx:(Math.random()-0.5)*0.15, vy:(Math.random()-0.5)*0.15,
+  hue: Math.random()>0.5 ? '124,92,255' : '62,230,224'
+}));
+function tick(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>canvas.width) p.vx*=-1;
+    if(p.y<0||p.y>canvas.height) p.vy*=-1;
+    ctx.beginPath();
+    ctx.fillStyle = `rgba(${p.hue},0.5)`;
+    ctx.arc(p.x,p.y,p.r*2,0,Math.PI*2);
+    ctx.fill();
+  });
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const a=particles[i], b=particles[j];
+      const d = Math.hypot(a.x-b.x, a.y-b.y);
+      if(d<110){
+        ctx.strokeStyle = `rgba(150,150,180,${0.08*(1-d/110)})`;
+        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+
+/* ---------------- Hero headline gradient word swap ---------------- */
+function playHeroIn(){
+  gsap.from('.hero-grid > div:first-child > *', { y:30, opacity:0, stagger:.08, duration:.9, ease:'power3.out' });
+  gsap.from('.term', { y:30, opacity:0, duration:1, delay:.2, ease:'power3.out' });
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const target = +el.dataset.count;
+    gsap.fromTo(el, {innerText:0}, {
+      innerText:target, duration:1.6, delay:.6, ease:'power1.out', snap:{innerText:1},
+      onUpdate: function(){ el.innerText = Math.floor(el.innerText); }
+    });
+  });
+}
+
+/* ---------------- Terminal typewriter ---------------- */
+const snippets = [
+`<span class="c">// hero.tsx</span>
+<span class="k">export</span> <span class="k">function</span> <span class="f">Hero</span>() {
+  <span class="k">const</span> [live] = <span class="f">useState</span>(<span class="s">true</span>)
+  <span class="k">return</span> (
+    <span class="t">&lt;section</span> <span class="f">className</span>=<span class="s">"hero"</span><span class="t">&gt;</span>
+      <span class="t">&lt;Headline</span> <span class="f">gradient</span> <span class="t">/&gt;</span>
+      <span class="t">&lt;CTAButton</span> <span class="f">pulse</span>=<span class="s">{live}</span> <span class="t">/&gt;</span>
+    <span class="t">&lt;/section&gt;</span>
+  )
+}`,
+`<span class="c">$ lighthouse https://client-site.com --view</span>
+
+  Performance     <span class="s">98</span>
+  Accessibility   <span class="s">100</span>
+  Best Practices  <span class="s">100</span>
+  SEO             <span class="s">100</span>
+
+<span class="c">✓ 4/4 checks passed in 1.8s</span>`,
+`<span class="c">// api/checkout.ts</span>
+<span class="k">export</span> <span class="k">async</span> <span class="k">function</span> <span class="f">POST</span>(req) {
+  <span class="k">const</span> session = <span class="k">await</span> stripe.checkout
+    .sessions.<span class="f">create</span>({
+      mode: <span class="s">"payment"</span>,
+      success_url: <span class="s">"/thank-you"</span>,
+    })
+  <span class="k">return</span> Response.<span class="f">json</span>(session)
+}`
+];
+let sIdx=0;
+async function typeLoop(){
+  const el = document.getElementById('typewriter');
+  const text = snippets[sIdx];
+  el.innerHTML='';
+  let i=0;
+  const plain = text;
+  // typed char reveal on the raw markup in chunks for perf
+  el.innerHTML = '';
+  const tmp = document.createElement('div');
+  tmp.innerHTML = text;
+  el.innerHTML = text;
+  el.style.opacity = 0;
+  gsap.to(el, {opacity:1, duration:.4});
+  el.insertAdjacentHTML('beforeend', '<span class="cursor-blink"></span>');
+  await new Promise(r=>setTimeout(r, 3400));
+  gsap.to(el, {opacity:0, duration:.4, onComplete:()=>{
+    sIdx = (sIdx+1) % snippets.length;
+    typeLoop();
+  }});
+}
+typeLoop();
+
+/* ---------------- Marquee duplicate for seamless loop ---------------- */
+const marquee = document.getElementById('marquee');
+marquee.innerHTML += marquee.innerHTML;
+
+/* ---------------- Data: Services ---------------- */
+const services = [
+  ["Website Development","Marketing sites and web apps built on Next.js — fast, semantic, and easy for your team to update.","M4 17l6-6-6-6M12 19h8"],
+  ["Landing Pages","Single-purpose pages engineered around one conversion goal, tested and shipped in days, not months.","M13 2L3 14h9l-1 8 10-12h-9z"],
+  ["SaaS Development","End-to-end product builds — auth, billing, dashboards, and the unglamorous plumbing that holds it together.","M4 4h16v16H4z"],
+  ["Dashboard Development","Dense, data-heavy interfaces that stay readable — charts, tables, and real-time state done right.","M3 3v18h18M7 15l4-6 4 4 4-8"],
+  ["E-commerce","Storefronts on Shopify or custom stacks, optimized for the moment someone decides to buy.","M6 6h15l-1.5 9h-13z"],
+  ["Portfolio Websites","Personal sites for founders, creatives, and execs that make a first impression worth remembering.","M4 4h16v16H4z"],
+  ["API Development","Clean, documented REST and GraphQL APIs designed to be someone else's easy integration.","M8 3v4M16 3v4M4 8h16M4 8v13h16V8"],
+  ["UI/UX Design","Full design systems in Figma — components, tokens, and states — before a line of code is written.","M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"],
+  ["Website Optimization","Performance audits and fixes that turn a 40 Lighthouse score into a 95+.","M13 2L3 14h9l-1 8 10-12h-9z"],
+  ["SEO","Technical and on-page SEO so the work you've done is actually findable.","M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"],
+  ["Website Maintenance","Ongoing care — updates, monitoring, and small fixes — so nothing quietly breaks after launch.","M12 8v4l3 3M12 2a10 10 0 1 0 .001 0z"],
+];
+const svcGrid = document.getElementById('svc-grid');
+services.forEach((s,i)=>{
+  svcGrid.innerHTML += `
+  <div class="svc-card glass reveal">
+    <div class="svc-num">0${i+1}</div>
+    <div class="svc-icon"><svg class="ic" style="color:var(--violet)" viewBox="0 0 24 24"><path d="${s[2]}"/></svg></div>
+    <h3>${s[0]}</h3>
+    <p>${s[1]}</p>
+  </div>`;
+});
+
+/* ---------------- Data: Portfolio ---------------- */
+const projects = [
+  ["Fashion","AUREL","Luxury Fashion Store","Headless Shopify build for a NY ready-to-wear label — 3D product viewer and a 40% lift in mobile conversion.",["Next.js","Shopify","Three.js"]],
+  ["Hospitality","EMBER & OAK","Restaurant Website","Reservation-first site with live table availability and a menu CMS the chef updates himself.",["Next.js","Sanity","Stripe"]],
+  ["Real Estate","MERIDIAN","Real Estate Platform","MLS-integrated listings site with saved searches and instant map filtering across 12,000+ listings.",["React","Mapbox","Node"]],
+  ["Healthcare","NORTHWELL","Hospital Website","Accessibility-first patient portal front end — WCAG AA, appointment booking, and provider search.",["Next.js","PostgreSQL"]],
+  ["Education","CLASSTRACK","School Management System","Full SIS for a 900-student district — grading, attendance, and parent messaging in one dashboard.",["React","Node","MongoDB"]],
+  ["Travel","FARSTONE TRAVEL","Travel Agency Site","Itinerary builder with live pricing across 40 partner operators and a 62% quote-request lift.",["Next.js","GraphQL"]],
+  ["Fitness","IRONWORKS","Fitness Gym Platform","Class booking, membership billing, and a trainer marketplace for a 3-location gym chain.",["Next.js","Stripe","Twilio"]],
+  ["Fintech","LEDGERLINE","Crypto Dashboard","Real-time portfolio dashboard tracking 200+ assets with sub-second price streaming.",["React","WebSockets","D3.js"]],
+  ["AI/SaaS","COPILOT.AI","AI SaaS Platform","Usage-based AI writing tool — from landing page to billing to the app itself, built solo in 9 weeks.",["Next.js","OpenAI API","Stripe"]],
+  ["Fintech","CLEARPATH","Finance Dashboard","Cash-flow forecasting dashboard for SMB owners, now used by 1,400+ small businesses.",["React","Node","Chart.js"]],
+  ["Legal","STERN & VOSS","Law Firm Website","Case-result-driven site for a litigation firm — built trust with real outcomes, not stock photos.",["Next.js","Sanity"]],
+  ["Construction","GRANITE & CO.","Construction Company Site","Project gallery and quote-request funnel that cut the firm's sales-cycle time by a third.",["Next.js","Tailwind"]],
+];
+const projGrid = document.getElementById('proj-grid');
+const cats = ["All", ...new Set(projects.map(p=>p[0]))];
+document.getElementById('filter-row').innerHTML = cats.map((c,i)=>`<button class="filter-btn ${i===0?'active':''}" data-cat="${c}">${c}</button>`).join('');
+
+function renderProjects(filter){
+  projGrid.innerHTML = projects
+    .filter(p => filter==='All' || p[0]===filter)
+    .map(p => `
+    <div class="proj-card glass reveal">
+      <div class="proj-thumb" style="background:linear-gradient(135deg, rgba(124,92,255,.22), rgba(62,230,224,.14));">
+        <span class="mark">${p[1]}</span>
+      </div>
+      <div class="proj-body">
+        <div class="proj-tag">${p[0]}</div>
+        <h3>${p[2]}</h3>
+        <p>${p[3]}</p>
+        <div class="proj-stack">${p[4].map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+        <div class="proj-links">
+          <a href="#">Live demo <svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="#">Case study</a>
+        </div>
+      </div>
+    </div>`).join('');
+  ScrollTrigger.refresh();
+  initReveals();
+}
+renderProjects('All');
+document.getElementById('filter-row').addEventListener('click', e=>{
+  const btn = e.target.closest('.filter-btn'); if(!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProjects(btn.dataset.cat);
+});
+
+/* ---------------- Data: Skills ---------------- */
+const skillCats = [
+  ["Frontend", [["React / Next.js",96],["TypeScript",92],["Tailwind CSS",95]]],
+  ["Backend", [["Node.js",90],["REST / GraphQL APIs",88],["Auth & Billing",85]]],
+  ["Database", [["PostgreSQL",87],["MongoDB",80],["Redis",75]]],
+  ["Cloud & DevOps", [["AWS",82],["Vercel / CI-CD",90],["Docker",76]]],
+  ["Design", [["Figma",93],["Design Systems",90],["Motion Design",85]]],
+  ["AI Tools", [["LLM Integration",88],["Prompt Engineering",90],["Claude / OpenAI APIs",92]]],
+];
+document.getElementById('skills-grid').innerHTML = skillCats.map(([cat, rows])=>`
+  <div class="skill-cat glass reveal">
+    <h4>${cat}</h4>
+    ${rows.map(([name,val])=>`
+      <div class="skill-row">
+        <div class="skill-row-top"><span>${name}</span><span style="color:var(--low)">${val}%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-val="${val}"></div></div>
+      </div>`).join('')}
+  </div>`).join('');
+
+/* ---------------- Data: Process ---------------- */
+const process = [
+  ["Discovery","Goals, users, and constraints — a short structured intake so nothing gets built on a guess."],
+  ["Planning","Scope, timeline, and a fixed price locked before any design work starts."],
+  ["Design","Wireframes into full UI in Figma, reviewed with you at each milestone, not just at the end."],
+  ["Development","Build in weekly shippable increments, on a staging URL you can watch update."],
+  ["Testing","Cross-device QA, performance and accessibility passes, real-device checks."],
+  ["Launch","DNS, deployment, and a monitored go-live — with a rollback plan if anything's off."],
+  ["Support","30 days of post-launch fixes included, then optional ongoing maintenance."],
+];
+document.getElementById('process-list').innerHTML = process.map((p,i)=>`
+  <div class="pstep reveal">
+    <div class="pnum">0${i+1}</div>
+    <div><h3>${p[0]}</h3><p>${p[1]}</p></div>
+  </div>`).join('');
+
+/* ---------------- Data: Testimonials ---------------- */
+const testimonials = [
+  ["Prajwal rebuilt our marketing site in three weeks and our demo-request rate nearly doubled. He also just... communicates well, which shouldn't be rare but is.","Priya Nandan","Founder, Ledgerline","LN","#7c5cff"],
+  ["We'd been burned by two agencies before Prajwal. The difference was he actually shipped, on the date he said, with the scope he promised.","Marcus Feld","COO, Ironworks Fitness","MF","#3ee6e0"],
+  ["Handed him a messy Figma file and a vague idea. Got back a dashboard our data team actually enjoys using. That's rarer than it should be.","Elena Cho","Head of Product, Clearpath","EC","#ffb84d"],
+];
+document.getElementById('test-grid').innerHTML = testimonials.map(t=>`
+  <div class="test-card glass reveal">
+    <div class="stars">★★★★★</div>
+    <p class="quote">"${t[0]}"</p>
+    <div class="test-who">
+      <div class="avatar" style="background:${t[4]}">${t[3]}</div>
+      <div><b>${t[1]}</b><span>${t[2]}</span></div>
+    </div>
+  </div>`).join('');
+
+/* ---------------- Data: Pricing ---------------- */
+const pricing = [
+  ["Starter","$4,900",false,"For a single, focused deliverable.",["1 landing page or small site","Up to 5 sections","Mobile-responsive build","1 round of revisions","2-week delivery"]],
+  ["Professional","$12,500",true,"The most common engagement.",["Full multi-page website","Custom UI/UX design system","CMS integration","SEO + performance pass","3 rounds of revisions","4–6 week delivery"]],
+  ["Enterprise","Custom",false,"For SaaS builds and full products.",["End-to-end product build","API & database architecture","Design system + component library","Dedicated weekly check-ins","Post-launch support plan"]],
+];
+document.getElementById('price-grid').innerHTML = pricing.map(p=>`
+  <div class="price-card glass reveal ${p[2]?'hi':''}">
+    ${p[2]?'<div class="price-badge">MOST POPULAR</div>':''}
+    <div class="price-tier">${p[0]}</div>
+    <div class="price-amt">${p[1]}${p[1].startsWith('$')?'<span> starting</span>':''}</div>
+    <div class="price-desc">${p[3]}</div>
+    <ul class="price-feats">${p[4].map(f=>`<li>${f}</li>`).join('')}</ul>
+    <a href="#contact" class="btn ${p[2]?'btn-primary':'btn-ghost'}" style="justify-content:center;">Get started</a>
+  </div>`).join('');
+
+/* ---------------- Data: FAQ ---------------- */
+const faqs = [
+  ["How long does a typical project take?","Landing pages ship in 1–2 weeks. Full websites run 4–6 weeks. SaaS builds vary by scope, typically 8–14 weeks — you'll get a firm date after discovery."],
+  ["Do you work with a team or solo?","Solo, by design — you always talk to the person actually writing the code. For larger builds I bring in a vetted contractor for QA or content, under my direction."],
+  ["What do you need from me to get started?","Brand assets if you have them, access to any existing accounts (domain, hosting), and 30 minutes for a discovery call. I can work from a rough idea if you don't have a spec."],
+  ["Do you offer ongoing maintenance after launch?","Yes — 30 days of fixes are included free with every project, and monthly maintenance plans are available after that."],
+  ["Can you work with my existing codebase?","Usually, yes. I'll do a short paid audit first to confirm scope before quoting a fixed price on top of existing code."],
+];
+document.getElementById('faq-list').innerHTML = faqs.map(f=>`
+  <div class="faq-item reveal">
+    <div class="faq-q">${f[0]}<span class="faq-plus">+</span></div>
+    <div class="faq-a">${f[1]}</div>
+  </div>`).join('');
+document.getElementById('faq-list').addEventListener('click', e=>{
+  const item = e.target.closest('.faq-item'); if(!item) return;
+  item.classList.toggle('open');
+});
+
+/* ---------------- Scroll reveals ---------------- */
+function initReveals(){
+  document.querySelectorAll('.reveal').forEach(el=>{
+    if(el._revealed) return;
+    el._revealed = true;
+    gsap.fromTo(el, {y:36, opacity:0}, {
+      y:0, opacity:1, duration:.9, ease:'power3.out',
+      scrollTrigger:{ trigger:el, start:'top 88%' }
+    });
+  });
+  document.querySelectorAll('.skill-fill').forEach(el=>{
+    if(el._filled) return; el._filled = true;
+    gsap.to(el, { width: el.dataset.val+'%', duration:1.4, ease:'power2.out',
+      scrollTrigger:{ trigger:el, start:'top 92%' } });
+  });
+}
+initReveals();
+
+/* ---------------- Back to top / floating CTA ---------------- */
+const backTop = document.getElementById('back-top');
+const floatCta = document.getElementById('float-cta');
+addEventListener('scroll', ()=>{
+  const y = scrollY;
+  backTop.classList.toggle('show', y>700);
+  floatCta.classList.toggle('show', y>700 && y < document.body.scrollHeight - innerHeight - 800);
+});
+backTop.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+
+/* Nav background on scroll */
+const nb = document.querySelector('.navbar');
+addEventListener('scroll', ()=>{
+  nb.style.background = scrollY>40 ? 'rgba(10,11,15,0.7)' : 'var(--panel)';
+});
+</script>
+</body>
+</html>
